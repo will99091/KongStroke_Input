@@ -1,20 +1,22 @@
 <div align="center">
 
-# 港筆獨立版 KongStroke_Standalone
+# 港筆－香港中文筆劃輸入法（中英混合輸入）
 
-**原生 Windows 10 / 11 香港筆畫輸入法（TSF IME）** — 100% 獨立運作・免裝小狼毫／Rime・極速離線
+**原生 Windows 10 / 11 香港筆畫輸入法（TSF IME）** — 免裝小狼毫／Rime・極速離線・開箱即用
 
-[![Latest Release](https://img.shields.io/github/v/release/will9909/KongStroke_Standalone?label=最新版本&color=0078D4)](https://github.com/will9909/KongStroke_Standalone/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/will9909/KongStroke_Standalone/total?label=下載次數&color=2EA043)](https://github.com/will9909/KongStroke_Standalone/releases)
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64%20%2B%20x86)-0078D4?logo=windows)](https://github.com/will9909/KongStroke_Standalone/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/will9909/KongStroke_Input?label=最新版本&color=0078D4)](https://github.com/will9909/KongStroke_Input/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/will9909/KongStroke_Input/total?label=下載次數&color=2EA043)](https://github.com/will9909/KongStroke_Input/releases)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64%20%2B%20x86)-0078D4?logo=windows)](https://github.com/will9909/KongStroke_Input/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-請我飲咖啡-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/will99091)
 
-**[立即下載最新版 (Releases)](https://github.com/will9909/KongStroke_Standalone/releases/latest)** · **[按鍵指南](#-快速按鍵指南)** · **[安裝教學](#-下載與安裝)** · **[常見問題](#-常見問題--faq)**
+**[立即下載最新版 (Releases)](https://github.com/will9909/KongStroke_Input/releases/latest)** · **[按鍵指南](#-快速按鍵指南)** · **[安裝教學](#-下載與安裝)** · **[常見問題](#-常見問題--faq)**
 
 </div>
 
 ---
+
+一直以嚟，喺 Windows 用香港筆畫輸入法都唔算方便——唔係要裝複雜框架，就係中英切換同聯想功能唔夠就手。**港筆（KongStroke_Input）** 專為 Windows 10 / 11 由零打造，集齊中英混合輸入、偏旁部首模式與離線雙語英文聯想，裝完即用。
 
 ## ⭐ 三大核心賣點
 
@@ -34,8 +36,8 @@
 
 ## ✨ 更多亮點
 
-- **100% 獨立原生 TSF 輸入法**：無須安裝小狼毫（Weasel）或 Rime，純原生 64-bit / 32-bit DLL（僅依賴 Windows 系統檔），全面支援 Chrome、Edge、檔案總管、Office、VS Code 等。
-- **獨立記憶開關，更新絕不遺失**：可自由開關「選字記憶」與「聯想字詞記憶」；所有個人設定與記憶保存於 `文件\KongStroke_UserData`，升級或重裝自動保留及還原。
+- **純原生 Windows TSF 輸入法**：無須安裝小狼毫（Weasel）或 Rime，純原生 64-bit / 32-bit DLL（僅依賴 Windows 系統檔），全面支援 Chrome、Edge、檔案總管、Office、VS Code 等。
+- **自由開關打字記憶，更新絕不遺失**：可分開開關「選字記憶」與「聯想字詞記憶」；所有個人設定與記憶保存於 `文件\KongStroke_UserData`，升級或重裝自動保留及還原。
 - **原生 Windows 11 體驗**：自動跟隨系統淺色／深色主題、強調色與 Per-Monitor V2 高 DPI 縮放；實作標準 `ITfFnConfigure`，支援 Windows 設定及第三方 Dock（如 RustyFiles）直接開啟「港筆設定」。
 - **內置 GitHub Releases 一鍵檢查更新**：喺「港筆設定」按「檢查更新」即可自動偵測並升級最新版本。
 
@@ -57,7 +59,7 @@
 
 ## 📥 下載與安裝
 
-1. 前往 **[Releases 最新版本](https://github.com/will9909/KongStroke_Standalone/releases/latest)** 下載 `KongStroke_Standalone_vX.Y.Z.zip`。
+1. 前往 **[Releases 最新版本](https://github.com/will9909/KongStroke_Input/releases/latest)** 下載最新版安裝壓縮包（`.zip`）。
 2. **完整解壓縮**後，雙擊執行 **`install.bat`**（請求系統管理員權限以註冊原生 64-bit / 32-bit TSF 輸入法）。
 3. 安裝後按 **`Win + Space`** 選擇 **中文（繁體，香港）— 港筆輸入法** 即可使用。
 4. **舊版升級**：建議**登出或重新開機一次**讓 Chrome 及檔案總管載入新版 DLL；所有個人設定與打字記憶均會自動保留。
@@ -82,7 +84,7 @@
 <details>
 <summary><b>點樣解除安裝？</b></summary>
 <br/>
-執行安裝目錄（<code>C:\Program Files\KongStroke_Standalone</code>）內的 <code>uninstall.bat</code> 即可移除程式檔，同時保留你的記憶資料夾以防誤刪。
+執行安裝目錄內的 <code>uninstall.bat</code> 即可移除程式檔，同時保留你的記憶資料夾以防誤刪。
 </details>
 
 ---
@@ -103,7 +105,7 @@ make package
 
 ## ☕ 支持開發
 
-「港筆獨立版」免費開源、無廣告、無追蹤。如果幫到你打字更順手，歡迎請我飲杯咖啡支持持續維護：
+「港筆」免費開源、無廣告、無追蹤。如果幫到你打字更順手，歡迎請我飲杯咖啡支持持續維護：
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-請我飲咖啡-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/will99091)
 
