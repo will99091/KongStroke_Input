@@ -151,4 +151,4 @@ static constexpr LANGID KONGSTROKE_LANGID = 0x0C04;
 static constexpr const wchar_t* KONGSTROKE_CLSID_STR   = L"{6F8B3E21-4C9A-4D7E-8B12-9A5E3F01C801}";
 static constexpr const wchar_t* KONGSTROKE_PROFILE_STR = L"{6F8B3E21-4C9A-4D7E-8B12-9A5E3F01C802}";
 static constexpr const wchar_t* KONGSTROKE_TIP_DESC    = L"\x6E2F\x7B46\x8F38\x5165\x6CD5"; // 港筆輸入法
-static constexpr const wchar_t* KONGSTROKE_VERSION_W   = L"1.1.0";
+static constexpr const wchar_t* KONGSTROKE_VERSION_W   = L"1.1.1";

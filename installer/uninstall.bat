@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-title KongStroke_Standalone v1.1.0 - Uninstaller
+title KongStroke_Standalone v1.1.1 - Uninstaller
 
 net session >nul 2>&1
 if not %errorlevel% equ 0 (
@@ -11,7 +11,7 @@ if not %errorlevel% equ 0 (
 )
 
 echo ============================================================
-echo   KongStroke_Standalone v1.1.0 - Uninstaller
+echo   KongStroke_Standalone v1.1.1 - Uninstaller
 echo   Your typing memory in Documents\KongStroke_UserData is kept
 echo ============================================================
 echo.

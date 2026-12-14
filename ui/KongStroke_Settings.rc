@@ -4,8 +4,8 @@
 1 24 "KongStroke_Settings.manifest"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION     1,1,0,0
-PRODUCTVERSION  1,1,0,0
+FILEVERSION     1,1,1,0
+PRODUCTVERSION  1,1,1,0
 FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
 FILEFLAGS       0
 FILEOS          VOS_NT_WINDOWS32
@@ -18,11 +18,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName",      "KongStroke"
             VALUE "FileDescription",  "KongStroke_Standalone Settings"
-            VALUE "FileVersion",      "1.1.0.0"
+            VALUE "FileVersion",      "1.1.1.0"
             VALUE "InternalName",     "KongStroke_Settings"
             VALUE "OriginalFilename", "KongStroke_Settings.exe"
             VALUE "ProductName",      "KongStroke_Standalone"
-            VALUE "ProductVersion",   "1.1.0"
+            VALUE "ProductVersion",   "1.1.1"
         END
     END
     BLOCK "VarFileInfo"
