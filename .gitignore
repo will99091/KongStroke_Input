@@ -1,0 +1,17 @@
+# Build outputs
+build/
+dist/
+*.o
+*.res
+*.dll
+*.exe
+*.zip
+
+# Temp / OS files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+__pycache__/
+*.pyc
+/tmp/
