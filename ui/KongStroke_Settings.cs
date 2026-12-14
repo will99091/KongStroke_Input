@@ -1384,9 +1384,9 @@ namespace KongStrokeStandaloneSettings
     {
         public const string REG_PATH = @"Software\KongStroke_Standalone";
         public const string VERSION_STR = "1.1.0";
-        public const string GITHUB_REPO = "will9909/KongStroke_Standalone";
-        public const string GITHUB_LATEST_API = "https://api.github.com/repos/will9909/KongStroke_Standalone/releases/latest";
-        public const string GITHUB_RELEASES_URL = "https://github.com/will9909/KongStroke_Standalone/releases";
+        public const string GITHUB_REPO = "will99091/KongStroke_Input";
+        public const string GITHUB_LATEST_API = "https://api.github.com/repos/will99091/KongStroke_Input/releases/latest";
+        public const string GITHUB_RELEASES_URL = "https://github.com/will99091/KongStroke_Input/releases";
         public const string BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/will99091";
         public const string LATEST_DRIVE_ID = "1F7jf4dTJz4dxEYF2WysHVl3Dq0UKx7E4";
         public static readonly uint WM_MODE_CHANGED = NativeWin11.RegisterWindowMessageW("KongStrokeStandalone_ModeChanged");

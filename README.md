@@ -4,13 +4,13 @@
 
 **原生 Windows 10 / 11 香港筆畫輸入法（TSF IME）** — 免裝小狼毫／Rime・極速離線・開箱即用
 
-[![Latest Release](https://img.shields.io/github/v/release/will9909/KongStroke_Input?label=最新版本&color=0078D4)](https://github.com/will9909/KongStroke_Input/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/will9909/KongStroke_Input/total?label=下載次數&color=2EA043)](https://github.com/will9909/KongStroke_Input/releases)
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64%20%2B%20x86)-0078D4?logo=windows)](https://github.com/will9909/KongStroke_Input/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/will99091/KongStroke_Input?label=最新版本&color=0078D4)](https://github.com/will99091/KongStroke_Input/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/will99091/KongStroke_Input/total?label=下載次數&color=2EA043)](https://github.com/will99091/KongStroke_Input/releases)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64%20%2B%20x86)-0078D4?logo=windows)](https://github.com/will99091/KongStroke_Input/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-請我飲咖啡-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/will99091)
 
-**[立即下載最新版 (Releases)](https://github.com/will9909/KongStroke_Input/releases/latest)** · **[按鍵指南](#-快速按鍵指南)** · **[安裝教學](#-下載與安裝)** · **[常見問題](#-常見問題--faq)**
+**[立即下載最新版 (Releases)](https://github.com/will99091/KongStroke_Input/releases/latest)** · **[按鍵指南](#-快速按鍵指南)** · **[安裝教學](#-下載與安裝)** · **[常見問題](#-常見問題--faq)**
 
 </div>
 
@@ -59,7 +59,7 @@
 
 ## 📥 下載與安裝
 
-1. 前往 **[Releases 最新版本](https://github.com/will9909/KongStroke_Input/releases/latest)** 下載最新版安裝壓縮包（`.zip`）。
+1. 前往 **[Releases 最新版本](https://github.com/will99091/KongStroke_Input/releases/latest)** 下載最新版安裝壓縮包（`.zip`）。
 2. **完整解壓縮**後，雙擊執行 **`install.bat`**（請求系統管理員權限以註冊原生 64-bit / 32-bit TSF 輸入法）。
 3. 安裝後按 **`Win + Space`** 選擇 **中文（繁體，香港）— 港筆輸入法** 即可使用。
 4. **舊版升級**：建議**登出或重新開機一次**讓 Chrome 及檔案總管載入新版 DLL；所有個人設定與打字記憶均會自動保留。

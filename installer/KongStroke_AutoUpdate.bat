@@ -18,7 +18,7 @@ echo   Your existing settings and typing memory will be preserved
 echo ============================================================
 echo.
 
-set "GH_API=https://api.github.com/repos/will9909/KongStroke_Standalone/releases/latest"
+set "GH_API=https://api.github.com/repos/will99091/KongStroke_Input/releases/latest"
 set "FALLBACK_DRIVE_ID=1F7jf4dTJz4dxEYF2WysHVl3Dq0UKx7E4"
 set "WORKDIR=%TEMP%\KongStroke_AutoUpdate"
 set "ZIP_PATH=%WORKDIR%\KongStroke_Standalone_Latest.zip"
@@ -34,7 +34,7 @@ if errorlevel 1 (
     echo.
     echo   [ERROR] Download failed or received an invalid ZIP file.
     echo   Please check your internet connection or download manually from:
-    echo   https://github.com/will9909/KongStroke_Standalone/releases
+    echo   https://github.com/will99091/KongStroke_Input/releases
     echo.
     pause
     exit /b 1

@@ -19,5 +19,5 @@
    - 執行完整 C++ 引擎單元測試（`make test`）
    - 交叉編譯 `KongStrokeIME64.dll`、`KongStrokeIME32.dll`、`KongStroke_Settings.exe`
    - 驗證 DLL 僅依賴 Windows 系統 DLL
-   - 自動於 [Releases](https://github.com/will9909/KongStroke_Standalone/releases) 上架 `KongStroke_Standalone_v1.1.0.zip` 與 `SHA256SUMS.txt`
+   - 自動於 [Releases](https://github.com/will99091/KongStroke_Input/releases) 上架 `KongStroke_Standalone_v1.1.0.zip` 與 `SHA256SUMS.txt`
 4. 使用者在「港筆設定」按「**檢查更新**」即可自動偵測到最新 GitHub Release 並一鍵升級（同時保留所有個人設定與打字記憶）。
