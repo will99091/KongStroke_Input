@@ -6,9 +6,7 @@ A fast, zero-dependency, native Windows 10/11 Hong Kong Stroke (五筆畫 / G6-s
 
 [![Build & Release](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64%20%2B%20x86)-0078D4?logo=windows)](https://github.com/will9909/KongStroke_Standalone/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-<!-- 準備好 Buy Me a Coffee 頁面後，取消下面註解並將 YOUR_BMC_USERNAME 換成你的用戶名即可啟用打賞按鈕：
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-支持開發-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/YOUR_BMC_USERNAME)
--->
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-請我飲咖啡-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/will99091)
 
 ---
 
@@ -16,7 +14,7 @@ A fast, zero-dependency, native Windows 10/11 Hong Kong Stroke (五筆畫 / G6-s
 
 - **100% 獨立原生 TSF 輸入法**：無須安裝小狼毫（Weasel）、Rime 或任何後台框架，純原生 `KongStrokeIME64.dll` / `32.dll`（僅依賴 Windows 系統 DLL），全面支援 64-bit / 32-bit 程式（Chrome、Edge、檔案總管、Office、VS Code、記事本等）。
 - **完整香港字庫與多筆順容錯**：收錄 **102,548** 個繁簡粵漢字（Big5 + HKSCS + Unicode CJK Basic / Ext-A..J），內置草花頭（如 `uiou`）等港／台／陸多標準筆順容錯。
-- **香港常用度與口語聯想**：候選字及聯想字詞依香港日常書寫與口語常用度排序，並設有可獨立開關的「選字記憶」與「聯想字詞記憶」（升級及重裝均完整保留於 `Documents\KongStroke_UserData`）。
+- **香港常用度與口語聯想**：候選字及聯想字詞依香港日常書寫與口語常用度排序，並設有可獨立開關的「選字記憶」與「聯想字詞記憶」；更新或重裝時**所有個人設定與打字記憶均自動保留並支援 `Documents\KongStroke_UserData` 自動還原**。
 - **三模式自由開關與 Shift 輪換**：
   - **混**（中英混合，支援即時讀取游標前字切換全／半形標點）
   - **中**（純中文＋全形標點）
@@ -30,7 +28,7 @@ A fast, zero-dependency, native Windows 10/11 Hong Kong Stroke (五筆畫 / G6-s
 - **Windows 11 原生質感與完整兼容**：
   - 自動跟隨 Windows 11 淺色／深色主題、系統強調色及 Per-Monitor V2 高 DPI 縮放
   - 實作標準 `ITfFnConfigure` / `ITfFunctionProvider` 介面，可直接由 Windows 設定或第三方 Dock（如 RustyFiles）開啟「港筆設定」
-  - 內置「港筆設定」一鍵更新按鈕
+  - 內置「港筆設定」**GitHub Releases 自動檢查更新與一鍵升級**，以及 **Buy Me a Coffee** 支持按鈕
 
 ---
 
@@ -53,8 +51,8 @@ A fast, zero-dependency, native Windows 10/11 Hong Kong Stroke (五筆畫 / G6-s
 1. 前往 [Releases](https://github.com/will9909/KongStroke_Standalone/releases) 下載最新 `KongStroke_Standalone_vX.Y.Z.zip`。
 2. 完整解壓縮後，雙擊執行 **`install.bat`**（會請求系統管理員權限以註冊 Windows TSF 輸入法）。
 3. **關於 Windows SmartScreen 提示**：本專案為免費開源個人作品，暫未購買付費商業程式碼簽章憑證。若 Windows 顯示藍色保護視窗，請點擊「**其他資訊**」→「**仍要執行**」，並可比對 Release 附帶的 `SHA256SUMS.txt` 或查閱本倉庫 GitHub Actions 雲端編譯記錄。
-4. 安裝完成後，按 `Win + Space` 切換至 **中文（繁體，香港）— 港筆輸入法**；若是升級覆蓋安裝，建議**登出或重開機一次**讓 Chrome 及檔案總管載入新版 DLL。
-5. 如需解除安裝，執行安裝目錄內的 `uninstall.bat` 即可（你的字詞記憶會安全保留於 `文件\KongStroke_UserData`）。
+4. 安裝完成後，按 `Win + Space` 切換至 **中文（繁體，香港）— 港筆輸入法**；若是升級覆蓋安裝，建議**登出或重開機一次**讓 Chrome 及檔案總管載入新版 DLL。所有個人設定與打字記憶皆會完整保留。
+5. 如需解除安裝，執行安裝目錄內的 `uninstall.bat` 即可（你的設定備份與字詞記憶會安全保留於 `文件\KongStroke_UserData`）。
 
 ---
 
@@ -75,13 +73,13 @@ make package
 
 ---
 
-<!-- 準備好 Buy Me a Coffee 頁面後，取消下面註解並將 YOUR_BMC_USERNAME 換成你的用戶名即可顯示支持按鈕：
 ## 支持開發 / Support
 
 如果你覺得「港筆獨立版」幫到你喺 Windows 11 打字順手咗好多，歡迎請我飲杯咖啡支持持續維護與改進：
 
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-請我飲杯咖啡-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/YOUR_BMC_USERNAME)
--->
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-請我飲杯咖啡-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/will99091)
+
+---
 
 ## 授權條款 / License
 

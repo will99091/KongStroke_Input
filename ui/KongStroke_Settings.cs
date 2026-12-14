@@ -6,10 +6,12 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
+using System.Net;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -405,6 +407,7 @@ namespace KongStrokeStandaloneSettings
     internal class FluentButton : Control
     {
         public bool IsPrimary;
+        public bool IsCoffee;
         public Win11Theme Theme;
         public Font TextFont;
         public float DpiScale = 1.0f;
@@ -456,11 +459,23 @@ namespace KongStrokeStandaloneSettings
             RectangleF rf = new RectangleF(0.5f, 0.5f, this.Width - 1.5f, this.Height - 1.5f);
 
             Color fill, border, fg;
-            if (IsPrimary)
+            if (!this.Enabled)
+            {
+                fill = t.SecondaryBtnBg;
+                border = t.SecondaryBtnBorder;
+                fg = t.TextSecondary;
+            }
+            else if (IsPrimary)
             {
                 fill = pressed ? t.AccentPressed : (hovered ? t.AccentHover : t.Accent);
                 border = fill;
                 fg = t.AccentText;
+            }
+            else if (IsCoffee)
+            {
+                fill = pressed ? Color.FromArgb(230, 194, 0) : (hovered ? Color.FromArgb(255, 229, 56) : Color.FromArgb(255, 221, 0));
+                border = Color.FromArgb(218, 184, 0);
+                fg = Color.FromArgb(24, 24, 24);
             }
             else
             {
@@ -1368,7 +1383,11 @@ namespace KongStrokeStandaloneSettings
     public class SettingsForm : Form
     {
         public const string REG_PATH = @"Software\KongStroke_Standalone";
-        public const string VERSION_STR = "1.0.10";
+        public const string VERSION_STR = "1.1.0";
+        public const string GITHUB_REPO = "will9909/KongStroke_Standalone";
+        public const string GITHUB_LATEST_API = "https://api.github.com/repos/will9909/KongStroke_Standalone/releases/latest";
+        public const string GITHUB_RELEASES_URL = "https://github.com/will9909/KongStroke_Standalone/releases";
+        public const string BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/will99091";
         public const string LATEST_DRIVE_ID = "1F7jf4dTJz4dxEYF2WysHVl3Dq0UKx7E4";
         public static readonly uint WM_MODE_CHANGED = NativeWin11.RegisterWindowMessageW("KongStrokeStandalone_ModeChanged");
 
@@ -1378,6 +1397,7 @@ namespace KongStrokeStandaloneSettings
         private float dpiScale = 1.0f;
         private bool isApplyingLayout;
         private bool firstShowDone;
+        private volatile bool checkingUpdate;
 
         // Pixel-unit DPI-exact fonts
         private Font fPageTitle;
@@ -1391,8 +1411,9 @@ namespace KongStrokeStandaloneSettings
         private Font fBtnBold;
         private Font fStatus;
 
-        // Top Header + Mode Pill
+        // Top Header + Mode Pill + Buy Me a Coffee
         private FluentPanel headerPanel;
+        private FluentButton btnCoffee;
         private FluentButton btnModePill;
 
         // Scrollable Card Container
@@ -1784,6 +1805,12 @@ namespace KongStrokeStandaloneSettings
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Paint += new PaintEventHandler(HeaderPanel_Paint);
 
+            btnCoffee = new FluentButton();
+            btnCoffee.IsCoffee = true;
+            btnCoffee.Text = "\u2615 \u8ACB\u6211\u98F2\u5496\u5561"; // ☕ 請我飲咖啡
+            btnCoffee.Click += new EventHandler(BtnCoffee_Click);
+            headerPanel.Controls.Add(btnCoffee);
+
             btnModePill = new FluentButton();
             btnModePill.IsPrimary = false;
             btnModePill.Text = FormatModePillText(currentMode);
@@ -1811,7 +1838,7 @@ namespace KongStrokeStandaloneSettings
             footerPanel.Controls.Add(btnMemFolder);
 
             btnUpdate = new FluentButton();
-            btnUpdate.Text = "立即更新";
+            btnUpdate.Text = "檢查更新";
             btnUpdate.Click += new EventHandler(BtnUpdate_Click);
             footerPanel.Controls.Add(btnUpdate);
 
@@ -1918,8 +1945,9 @@ namespace KongStrokeStandaloneSettings
 
             int padX = S(22);
             int topY = S(14);
-            int rightReserve = (btnModePill != null ? btnModePill.Width : S(140)) + S(16);
-            int availW = Math.Max(S(160), headerPanel.Width - padX * 2 - rightReserve);
+            int rightReserve = (btnModePill != null ? btnModePill.Width : S(140)) +
+                               (btnCoffee != null && btnCoffee.Visible ? (btnCoffee.Width + S(8)) : 0) + S(16);
+            int availW = Math.Max(S(140), headerPanel.Width - padX * 2 - rightReserve);
 
             TextFormatFlags tf = TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
             string title = "港筆設定";
@@ -1982,6 +2010,10 @@ namespace KongStrokeStandaloneSettings
                 headerPanel.BackColor = theme.HeaderBg;
                 scrollPanel.BackColor = theme.WindowBg;
                 footerPanel.BackColor = theme.FooterBg;
+
+                btnCoffee.Theme = theme;
+                btnCoffee.DpiScale = dpiScale;
+                btnCoffee.TextFont = fBadge;
 
                 btnModePill.Theme = theme;
                 btnModePill.DpiScale = dpiScale;
@@ -2075,12 +2107,26 @@ namespace KongStrokeStandaloneSettings
             {
                 int padX = S(20);
 
-                // Header
+                // Header (Title + Version on left; Buy Me a Coffee + Mode Pill on right)
                 headerPanel.Height = S(74);
                 Size pillSz = TextRenderer.MeasureText(btnModePill.Text, fBadge);
-                int pillW = Math.Max(S(130), pillSz.Width + S(24));
+                int pillW = Math.Max(S(126), pillSz.Width + S(22));
                 int pillH = S(30);
-                btnModePill.Bounds = new Rectangle(Math.Max(padX, headerPanel.ClientSize.Width - padX - pillW), S(14), pillW, pillH);
+                int modeX = Math.Max(padX, headerPanel.ClientSize.Width - padX - pillW);
+                btnModePill.Bounds = new Rectangle(modeX, S(14), pillW, pillH);
+
+                Size cofSz = TextRenderer.MeasureText(btnCoffee.Text, fBadge);
+                int cofW = Math.Max(S(102), cofSz.Width + S(20));
+                int cofX = modeX - S(8) - cofW;
+                if (cofX >= padX + S(170))
+                {
+                    btnCoffee.Visible = true;
+                    btnCoffee.Bounds = new Rectangle(cofX, S(14), cofW, pillH);
+                }
+                else
+                {
+                    btnCoffee.Visible = false;
+                }
 
                 // Footer (responsive single-row or compact button sizing)
                 int btnH = S(34);
@@ -2194,8 +2240,59 @@ namespace KongStrokeStandaloneSettings
             return string.IsNullOrEmpty(s) ? fallback : s;
         }
 
+        private Dictionary<string, string> ReadIniMap(string path)
+        {
+            Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (!File.Exists(path)) return map;
+                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string line = lines[i].Trim();
+                    if (string.IsNullOrEmpty(line) || line.StartsWith("#") || line.StartsWith(";") || line.StartsWith("["))
+                        continue;
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = line.Substring(0, eq).Trim();
+                    string v = line.Substring(eq + 1).Trim();
+                    if (!string.IsNullOrEmpty(k) && !string.IsNullOrEmpty(v))
+                    {
+                        map[k] = v;
+                    }
+                }
+            }
+            catch { }
+            return map;
+        }
+
+        private string ReadSettingWithFallback(RegistryKey rk, Dictionary<string, string> iniMap, string name, string defaultVal, out bool restoredFromIni)
+        {
+            restoredFromIni = false;
+            if (rk != null)
+            {
+                object v = rk.GetValue(name);
+                if (v != null)
+                {
+                    string s = v.ToString().Trim();
+                    if (!string.IsNullOrEmpty(s)) return s;
+                }
+            }
+            string iniVal;
+            if (iniMap != null && iniMap.TryGetValue(name, out iniVal) && !string.IsNullOrEmpty(iniVal))
+            {
+                restoredFromIni = true;
+                return iniVal;
+            }
+            return defaultVal;
+        }
+
         public void LoadCurrentSettings()
         {
+            Dictionary<string, string> iniMap = ReadIniMap(iniPath);
+            bool anyRestored = false;
+            bool r;
+
             string punct = "auto";
             string sel = "12345";
             string layout = "uiojkl";
@@ -2211,19 +2308,59 @@ namespace KongStrokeStandaloneSettings
             {
                 using (RegistryKey rk = Registry.CurrentUser.OpenSubKey(REG_PATH))
                 {
-                    if (rk != null)
+                    punct    = ReadSettingWithFallback(rk, iniMap, "PunctMode",         punct,    out r); anyRestored |= r;
+                    sel      = ReadSettingWithFallback(rk, iniMap, "SelKeys",           sel,      out r); anyRestored |= r;
+                    layout   = ReadSettingWithFallback(rk, iniMap, "StrokeLayout",      layout,   out r); anyRestored |= r;
+                    rad      = ReadSettingWithFallback(rk, iniMap, "RadicalMode",       rad,      out r); anyRestored |= r;
+                    mem      = ReadSettingWithFallback(rk, iniMap, "MemoryMode",        mem,      out r); anyRestored |= r;
+                    assocMem = ReadSettingWithFallback(rk, iniMap, "AssocMemoryMode",   assocMem, out r); anyRestored |= r;
+                    engTypo  = ReadSettingWithFallback(rk, iniMap, "EngTypoSuggest",    engTypo,  out r); anyRestored |= r;
+                    enMix    = ReadSettingWithFallback(rk, iniMap, "EnableModeMixed",   enMix,    out r); anyRestored |= r;
+                    enZh     = ReadSettingWithFallback(rk, iniMap, "EnableModeChinese", enZh,     out r); anyRestored |= r;
+                    enEn     = ReadSettingWithFallback(rk, iniMap, "EnableModeEnglish", enEn,     out r); anyRestored |= r;
+                }
+
+                // If Registry keys were missing and recovered from INI backup, sync them back to Registry
+                if (anyRestored)
+                {
+                    using (RegistryKey rk = Registry.CurrentUser.CreateSubKey(REG_PATH))
                     {
-                        punct = ReadRegStr(rk, "PunctMode", punct);
-                        sel = ReadRegStr(rk, "SelKeys", sel);
-                        layout = ReadRegStr(rk, "StrokeLayout", layout);
-                        rad = ReadRegStr(rk, "RadicalMode", rad);
-                        mem = ReadRegStr(rk, "MemoryMode", mem);
-                        assocMem = ReadRegStr(rk, "AssocMemoryMode", assocMem);
-                        engTypo = ReadRegStr(rk, "EngTypoSuggest", engTypo);
-                        enMix = ReadRegStr(rk, "EnableModeMixed", enMix);
-                        enZh  = ReadRegStr(rk, "EnableModeChinese", enZh);
-                        enEn  = ReadRegStr(rk, "EnableModeEnglish", enEn);
+                        if (rk != null)
+                        {
+                            rk.SetValue("PunctMode", punct, RegistryValueKind.String);
+                            rk.SetValue("SelKeys", sel, RegistryValueKind.String);
+                            rk.SetValue("StrokeLayout", layout, RegistryValueKind.String);
+                            rk.SetValue("RadicalMode", rad, RegistryValueKind.String);
+                            rk.SetValue("MemoryMode", mem, RegistryValueKind.String);
+                            rk.SetValue("AssocMemoryMode", assocMem, RegistryValueKind.String);
+                            rk.SetValue("EngTypoSuggest", engTypo, RegistryValueKind.String);
+                            rk.SetValue("EngAutoCorrect", "off", RegistryValueKind.String);
+                            rk.SetValue("EnableModeMixed", enMix, RegistryValueKind.String);
+                            rk.SetValue("EnableModeChinese", enZh, RegistryValueKind.String);
+                            rk.SetValue("EnableModeEnglish", enEn, RegistryValueKind.String);
+                        }
                     }
+                }
+
+                // Ensure an INI backup always exists so future updates / reinstalls preserve settings
+                if (!File.Exists(iniPath))
+                {
+                    if (!Directory.Exists(memDir)) Directory.CreateDirectory(memDir);
+                    string iniBackup =
+                        "[KongStroke_Standalone]\r\n" +
+                        "Version=" + VERSION_STR + "\r\n" +
+                        "EnableModeMixed=" + enMix + "\r\n" +
+                        "EnableModeChinese=" + enZh + "\r\n" +
+                        "EnableModeEnglish=" + enEn + "\r\n" +
+                        "PunctMode=" + punct + "\r\n" +
+                        "SelKeys=" + sel + "\r\n" +
+                        "StrokeLayout=" + layout + "\r\n" +
+                        "RadicalMode=" + rad + "\r\n" +
+                        "MemoryMode=" + mem + "\r\n" +
+                        "AssocMemoryMode=" + assocMem + "\r\n" +
+                        "EngTypoSuggest=" + engTypo + "\r\n" +
+                        "EngAutoCorrect=off\r\n";
+                    File.WriteAllText(iniPath, iniBackup, new UTF8Encoding(false));
                 }
             }
             catch { }
@@ -2258,51 +2395,264 @@ namespace KongStrokeStandaloneSettings
             }
         }
 
-        private void BtnUpdate_Click(object sender, EventArgs e)
+        private void BtnCoffee_Click(object sender, EventArgs e)
         {
-            DialogResult dr = MessageBox.Show(
-                "立即從雲端下載並安裝最新版本 KongStroke_Standalone？\n\n" +
-                "• 目前版本：v" + VERSION_STR + "\n" +
-                "• 你的選字記憶、聯想記憶與個人設定會完整保留\n" +
-                "• 按「是」後會請求系統管理員權限並自動下載安裝",
-                "港筆一鍵更新",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question
-            );
-            if (dr != DialogResult.Yes) return;
-
             try
             {
+                ProcessStartInfo psi = new ProcessStartInfo(BUY_ME_A_COFFEE_URL);
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+                statusIsSuccess = true;
+                lblStatus.ForeColor = theme.TextSuccess;
+                lblStatus.Text = "\u2615 多謝支持港筆輸入法！已在瀏覽器開啟 Buy Me a Coffee 頁面。";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("無法開啟瀏覽器：\n" + ex.Message + "\n\n網址：" + BUY_ME_A_COFFEE_URL, "請我飲咖啡", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private static Version ParseVersionSafe(string tag)
+        {
+            if (string.IsNullOrEmpty(tag)) return new Version(0, 0, 0);
+            string s = tag.Trim();
+            if (s.StartsWith("v", StringComparison.OrdinalIgnoreCase)) s = s.Substring(1);
+            Match m = Regex.Match(s, @"(\d+)\.(\d+)(?:\.(\d+))?(?:\.(\d+))?");
+            if (!m.Success) return new Version(0, 0, 0);
+            int maj = int.Parse(m.Groups[1].Value);
+            int min = int.Parse(m.Groups[2].Value);
+            int bld = m.Groups[3].Success ? int.Parse(m.Groups[3].Value) : 0;
+            int rev = m.Groups[4].Success ? int.Parse(m.Groups[4].Value) : 0;
+            return new Version(maj, min, bld, rev);
+        }
+
+        private static string UnescapeJsonString(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            return s.Replace("\\/", "/").Replace("\\u0026", "&");
+        }
+
+        private void OpenBrowserUrl(string url)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo(url);
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+            }
+            catch { }
+        }
+
+        private void BtnUpdate_Click(object sender, EventArgs e)
+        {
+            if (checkingUpdate) return;
+            checkingUpdate = true;
+            btnUpdate.Enabled = false;
+            btnUpdate.Text = "檢查中...";
+            statusIsSuccess = false;
+            lblStatus.ForeColor = theme.TextSecondary;
+            lblStatus.Text = "正在從 GitHub Releases 檢查最新版本...";
+
+            Thread t = new Thread(delegate()
+            {
+                string latestTag = null;
+                string zipUrl = null;
+                string errMsg = null;
+
+                try
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+                    HttpWebRequest req = (HttpWebRequest)WebRequest.Create(GITHUB_LATEST_API);
+                    req.Method = "GET";
+                    req.UserAgent = "KongStroke_Standalone/" + VERSION_STR;
+                    req.Accept = "application/vnd.github+json";
+                    req.Timeout = 15000;
+                    req.ReadWriteTimeout = 15000;
+
+                    using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                    using (Stream stream = resp.GetResponseStream())
+                    using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
+                    {
+                        string json = reader.ReadToEnd();
+                        Match mTag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
+                        if (mTag.Success)
+                        {
+                            latestTag = UnescapeJsonString(mTag.Groups[1].Value.Trim());
+                        }
+
+                        MatchCollection urlMatches = Regex.Matches(json, "\"browser_download_url\"\\s*:\\s*\"([^\"]+)\"");
+                        string fallbackZip = null;
+                        for (int i = 0; i < urlMatches.Count; i++)
+                        {
+                            string u = UnescapeJsonString(urlMatches[i].Groups[1].Value.Trim());
+                            if (!u.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                            if (fallbackZip == null) fallbackZip = u;
+                            bool isSourcePack = (u.IndexOf("GitHub_Ready", StringComparison.OrdinalIgnoreCase) >= 0) ||
+                                                (u.IndexOf("source", StringComparison.OrdinalIgnoreCase) >= 0);
+                            if (!isSourcePack)
+                            {
+                                zipUrl = u;
+                                break;
+                            }
+                        }
+                        if (zipUrl == null) zipUrl = fallbackZip;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    errMsg = ex.Message;
+                }
+
+                try
+                {
+                    if (!this.IsDisposed && this.IsHandleCreated)
+                    {
+                        this.BeginInvoke((MethodInvoker)delegate()
+                        {
+                            OnUpdateCheckCompleted(latestTag, zipUrl, errMsg);
+                        });
+                    }
+                }
+                catch { }
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        private void OnUpdateCheckCompleted(string latestTag, string zipUrl, string errMsg)
+        {
+            checkingUpdate = false;
+            btnUpdate.Enabled = true;
+            btnUpdate.Text = "檢查更新";
+
+            if (!string.IsNullOrEmpty(errMsg) || string.IsNullOrEmpty(latestTag))
+            {
+                statusIsSuccess = false;
+                lblStatus.ForeColor = theme.TextSecondary;
+                lblStatus.Text = "未能連線至 GitHub 檢查更新，請稍後再試。";
+                DialogResult dr = MessageBox.Show(
+                    "未能從 GitHub Releases 取得最新版本資訊。\n\n" +
+                    (string.IsNullOrEmpty(errMsg) ? "" : ("原因：" + errMsg + "\n\n")) +
+                    "要開啟 GitHub Releases 網頁手動查看嗎？",
+                    "港筆檢查更新",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning
+                );
+                if (dr == DialogResult.Yes) OpenBrowserUrl(GITHUB_RELEASES_URL);
+                return;
+            }
+
+            Version localVer = ParseVersionSafe(VERSION_STR);
+            Version remoteVer = ParseVersionSafe(latestTag);
+            string displayTag = latestTag.StartsWith("v", StringComparison.OrdinalIgnoreCase) ? latestTag : ("v" + latestTag);
+
+            if (remoteVer > localVer)
+            {
+                statusIsSuccess = false;
+                lblStatus.ForeColor = theme.Accent;
+                lblStatus.Text = "發現新版本 " + displayTag + "（目前：v" + VERSION_STR + "）！";
+
+                if (!string.IsNullOrEmpty(zipUrl))
+                {
+                    DialogResult dr = MessageBox.Show(
+                        "發現新版本 " + displayTag + "！\n\n" +
+                        "• 目前版本：v" + VERSION_STR + "\n" +
+                        "• 最新版本：" + displayTag + "（GitHub Releases）\n" +
+                        "• 你的所有舊設定、選字記憶同聯想記憶都會完整保留\n" +
+                        "• 按「是」後會請求系統管理員權限並自動下載安裝",
+                        "港筆一鍵更新",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information
+                    );
+                    if (dr == DialogResult.Yes)
+                    {
+                        StartUpdateDownload(zipUrl, displayTag);
+                    }
+                }
+                else
+                {
+                    DialogResult dr = MessageBox.Show(
+                        "發現新版本 " + displayTag + "（目前：v" + VERSION_STR + "）！\n\n" +
+                        "此版本未附帶直接下載的 ZIP 檔案，要開啟 GitHub Releases 頁面下載嗎？",
+                        "港筆檢查更新",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information
+                    );
+                    if (dr == DialogResult.Yes) OpenBrowserUrl(GITHUB_RELEASES_URL);
+                }
+            }
+            else
+            {
+                statusIsSuccess = true;
+                lblStatus.ForeColor = theme.TextSuccess;
+                lblStatus.Text = "\u2713 目前已是最新版本（v" + VERSION_STR + "）！";
+
+                if (!string.IsNullOrEmpty(zipUrl))
+                {
+                    DialogResult dr = MessageBox.Show(
+                        "目前已是最新版本！\n\n" +
+                        "• 目前版本：v" + VERSION_STR + "\n" +
+                        "• GitHub 最新版本：" + displayTag + "\n\n" +
+                        "要強制重新下載並覆蓋安裝 " + displayTag + " 嗎？\n" +
+                        "（所有舊設定、選字記憶同聯想記憶會完整保留）",
+                        "港筆檢查更新",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information
+                    );
+                    if (dr == DialogResult.Yes)
+                    {
+                        StartUpdateDownload(zipUrl, displayTag);
+                    }
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "目前已是最新版本（v" + VERSION_STR + "）！",
+                        "港筆檢查更新",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+                }
+            }
+        }
+
+        private void StartUpdateDownload(string downloadUrl, string targetVer)
+        {
+            try
+            {
+                string safeUrl = downloadUrl.Replace("%", "%%");
                 string tempBat = Path.Combine(Path.GetTempPath(), "KongStroke_OneClickUpdate.bat");
                 string bat =
                     "@echo off\r\n" +
                     "setlocal enabledelayedexpansion\r\n" +
-                    "title KongStroke_Standalone - One-Click Auto Updater\r\n" +
+                    "title KongStroke_Standalone - GitHub Releases Auto Updater\r\n" +
                     "echo ============================================================\r\n" +
                     "echo   KongStroke_Standalone - One-Click Auto Updater\r\n" +
-                    "echo   Downloads the latest release and installs automatically\r\n" +
+                    "echo   Target version: " + targetVer + " [GitHub Releases]\r\n" +
+                    "echo   Your existing settings and typing memory will be preserved\r\n" +
                     "echo ============================================================\r\n" +
                     "echo.\r\n" +
-                    "set \"FILE_ID=" + LATEST_DRIVE_ID + "\"\r\n" +
+                    "set \"DOWNLOAD_URL=" + safeUrl + "\"\r\n" +
                     "set \"WORKDIR=%TEMP%\\KongStroke_AutoUpdate\"\r\n" +
                     "set \"ZIP_PATH=%WORKDIR%\\KongStroke_Standalone_Latest.zip\"\r\n" +
                     "set \"EXT_DIR=%WORKDIR%\\extracted\"\r\n" +
                     "if exist \"%WORKDIR%\" rmdir /S /Q \"%WORKDIR%\" >nul 2>&1\r\n" +
                     "mkdir \"%WORKDIR%\" >nul 2>&1\r\n" +
                     "mkdir \"%EXT_DIR%\" >nul 2>&1\r\n" +
-                    "echo [1/3] Downloading latest KongStroke_Standalone from Google Drive...\r\n" +
-                    "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $urls = @('https://drive.usercontent.google.com/download?id=' + $env:FILE_ID + '&export=download&confirm=t', 'https://drive.google.com/uc?export=download&confirm=t&id=' + $env:FILE_ID); $ok = $false; foreach ($u in $urls) { try { Invoke-WebRequest -Uri $u -OutFile $env:ZIP_PATH -UseBasicParsing -MaximumRedirection 10; if (Test-Path -LiteralPath $env:ZIP_PATH) { $fi = Get-Item -LiteralPath $env:ZIP_PATH; if ($fi.Length -gt 1000000) { $fs = [IO.File]::OpenRead($env:ZIP_PATH); $b0 = $fs.ReadByte(); $b1 = $fs.ReadByte(); $fs.Close(); if ($b0 -eq 80 -and $b1 -eq 75) { $ok = $true; break } } } } catch {} }; if (-not $ok) { exit 1 }\"\r\n" +
+                    "echo [1/3] Downloading " + targetVer + " from GitHub Releases...\r\n" +
+                    "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ok = $false; try { Invoke-WebRequest -Uri $env:DOWNLOAD_URL -OutFile $env:ZIP_PATH -UseBasicParsing -MaximumRedirection 10 -Headers @{ 'User-Agent' = 'KongStroke_Standalone-Updater' }; if (Test-Path -LiteralPath $env:ZIP_PATH) { $fi = Get-Item -LiteralPath $env:ZIP_PATH; if ($fi.Length -gt 1000000) { $fs = [IO.File]::OpenRead($env:ZIP_PATH); $b0 = $fs.ReadByte(); $b1 = $fs.ReadByte(); $fs.Close(); if ($b0 -eq 80 -and $b1 -eq 75) { $ok = $true } } } } catch {}; if (-not $ok) { exit 1 }\"\r\n" +
                     "if errorlevel 1 (\r\n" +
                     "    echo.\r\n" +
                     "    echo   [ERROR] Download failed or received an invalid ZIP file.\r\n" +
-                    "    echo   Please check your internet connection and try again.\r\n" +
+                    "    echo   Please check your internet connection or download manually from:\r\n" +
+                    "    echo   " + GITHUB_RELEASES_URL + "\r\n" +
                     "    echo.\r\n" +
                     "    pause\r\n" +
                     "    exit /b 1\r\n" +
                     ")\r\n" +
-                    "echo   [OK] Downloaded latest package cleanly.\r\n" +
+                    "echo   [OK] Downloaded package cleanly.\r\n" +
                     "echo.\r\n" +
-                    "echo [2/3] Extracting latest package...\r\n" +
+                    "echo [2/3] Extracting package...\r\n" +
                     "powershell -NoProfile -ExecutionPolicy Bypass -Command \"try { Unblock-File -LiteralPath $env:ZIP_PATH -ErrorAction SilentlyContinue } catch {}; Expand-Archive -LiteralPath $env:ZIP_PATH -DestinationPath $env:EXT_DIR -Force; Get-ChildItem -LiteralPath $env:EXT_DIR -Recurse -File | ForEach-Object { try { Unblock-File -LiteralPath $_.FullName -ErrorAction SilentlyContinue } catch {}; try { Remove-Item -LiteralPath $_.FullName -Stream Zone.Identifier -Force -ErrorAction SilentlyContinue } catch {} }\"\r\n" +
                     "set \"INST_BAT=\"\r\n" +
                     "if exist \"%EXT_DIR%\\install.bat\" (\r\n" +
