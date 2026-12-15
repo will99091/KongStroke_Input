@@ -10,13 +10,23 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-請我飲咖啡-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/will99091)
 
-**[立即下載最新版 (Releases)](https://github.com/will99091/KongStroke_Input/releases/latest)** · **[按鍵指南](#-快速按鍵指南)** · **[安裝教學](#-下載與安裝)** · **[常見問題](#-常見問題--faq)**
+**[立即下載最新版 (Releases)](https://github.com/will99091/KongStroke_Input/releases/latest)** · **[打字示範](#-實戰打字示範)** · **[按鍵指南](#-快速按鍵指南)** · **[安裝教學](#-下載與安裝)** · **[常見問題](#-常見問題--faq)**
 
 </div>
 
 ---
 
 一直以嚟，喺 Windows 用香港筆畫輸入法都唔算方便——唔係要裝複雜框架，就係中英切換同聯想功能唔夠就手。**港筆（KongStroke_Input）** 專為 Windows 10 / 11 由零打造，集齊中英混合輸入、偏旁部首模式與離線雙語英文聯想，裝完即用。
+
+## 🎬 實戰打字示範
+
+<div align="center">
+  <img src="assets/typing_demo.gif" alt="港筆中英混合打字示範" width="760" />
+  <br/>
+  <sub>中英混合直打實錄（免切換輸入法） · <a href="assets/typing_demo.mp4">觀看／下載原畫質 MP4 影片</a></sub>
+</div>
+
+---
 
 ## ⭐ 三大核心賣點
 
