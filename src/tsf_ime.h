@@ -113,6 +113,7 @@ private:
     void UpdateTaskbarIndicators();
     void InitLangBar();
     void UninitLangBar();
+    void ResetShiftTracking();
 
     LONG refCount_ = 1;
     ITfThreadMgr* threadMgr_ = nullptr;
@@ -140,6 +141,7 @@ private:
     RECT lastValidCaretRect_ = {0, 0, 0, 0};
     ULONGLONG shiftDownTick_ = 0;
     ULONGLONG lastOtherKeyTick_ = 0;
+    ULONGLONG lastShiftComboSuppressTick_ = 0;
     ULONGLONG lastToggleTick_ = 0;
     ULONGLONG lastEngKeyTick_ = 0;
     bool pendingNavSync_ = false;

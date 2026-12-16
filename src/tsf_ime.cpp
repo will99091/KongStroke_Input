@@ -314,6 +314,15 @@ void KongStrokeTextService::UpdateTaskbarIndicators() {
     }
 }
 
+void KongStrokeTextService::ResetShiftTracking() {
+    shiftIsDown_ = false;
+    shiftTapPending_ = false;
+    shiftOtherKeyPressed_ = false;
+    shiftDownTick_ = 0;
+    lastOtherKeyTick_ = 0;
+    lastShiftComboSuppressTick_ = 0;
+}
+
 STDMETHODIMP KongStrokeTextService::Activate(ITfThreadMgr* ptim, TfClientId tid) {
     return ActivateEx(ptim, tid, 0);
 }
@@ -329,14 +338,10 @@ STDMETHODIMP KongStrokeTextService::ActivateEx(ITfThreadMgr* ptim, TfClientId ti
     active_ = true;
     shiftPreserved_ = false;
     shiftPlainPreserved_ = false;
-    shiftIsDown_ = false;
-    shiftTapPending_ = false;
-    shiftOtherKeyPressed_ = false;
+    ResetShiftTracking();
     contextFromRecentKey_ = false;
     contextStoreReadable_ = false;
     lastValidCaretRect_ = {0, 0, 0, 0};
-    shiftDownTick_ = 0;
-    lastOtherKeyTick_ = 0;
     lastToggleTick_ = 0;
     hasLastObs_ = false;
     hasPendingReplace_ = false;
@@ -465,11 +470,7 @@ STDMETHODIMP KongStrokeTextService::Deactivate() {
     UninitLangBar();
     candWnd_.Destroy();
     engine_.ResetState();
-    shiftIsDown_ = false;
-    shiftTapPending_ = false;
-    shiftOtherKeyPressed_ = false;
-    shiftDownTick_ = 0;
-    lastOtherKeyTick_ = 0;
+    ResetShiftTracking();
     pendingNavSync_ = false;
     inOwnEdit_ = false;
 
@@ -575,14 +576,10 @@ STDMETHODIMP KongStrokeTextService::OnInitDocumentMgr(ITfDocumentMgr* /*pdim*/) 
 STDMETHODIMP KongStrokeTextService::OnUninitDocumentMgr(ITfDocumentMgr* /*pdim*/) { return S_OK; }
 
 STDMETHODIMP KongStrokeTextService::OnSetFocus(ITfDocumentMgr* pdimFocus, ITfDocumentMgr* /*pdimPrevFocus*/) {
-    shiftIsDown_ = false;
-    shiftTapPending_ = false;
-    shiftOtherKeyPressed_ = false;
+    ResetShiftTracking();
     contextFromRecentKey_ = false;
     contextStoreReadable_ = false;
     lastValidCaretRect_ = {0, 0, 0, 0};
-    shiftDownTick_ = 0;
-    lastOtherKeyTick_ = 0;
     hasLastObs_ = false;
     hasPendingReplace_ = false;
     pendingNavSync_ = false;
@@ -634,15 +631,11 @@ STDMETHODIMP KongStrokeTextService::OnCompositionTerminated(TfEditCookie /*ecWri
 
 STDMETHODIMP KongStrokeTextService::OnSetFocus(BOOL fForeground) {
     candWnd_.CancelEngRefresh();
+    ResetShiftTracking();
     if (!fForeground) {
-        shiftIsDown_ = false;
-        shiftTapPending_ = false;
-        shiftOtherKeyPressed_ = false;
         contextFromRecentKey_ = false;
         contextStoreReadable_ = false;
         lastValidCaretRect_ = {0, 0, 0, 0};
-        shiftDownTick_ = 0;
-        lastOtherKeyTick_ = 0;
         hasLastObs_ = false;
         hasPendingReplace_ = false;
         engine_.ResetEngWordBuffer();
@@ -703,6 +696,15 @@ static bool IsShiftVk(WPARAM wParam) {
     return wParam == VK_SHIFT || wParam == VK_LSHIFT || wParam == VK_RSHIFT;
 }
 
+static bool IsOtherModifierDown() {
+    // Use real-time physical key state so a stale thread GetKeyState (e.g. after Alt+Tab or Win+Space)
+    // can never permanently lock out Shift mode switching.
+    return ((GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) ||
+           ((GetAsyncKeyState(VK_MENU) & 0x8000) != 0) ||
+           ((GetAsyncKeyState(VK_LWIN) & 0x8000) != 0) ||
+           ((GetAsyncKeyState(VK_RWIN) & 0x8000) != 0);
+}
+
 STDMETHODIMP KongStrokeTextService::OnTestKeyDown(ITfContext* pic, WPARAM wParam, LPARAM lParam, BOOL* pfEaten) {
     if (!pfEaten) return E_INVALIDARG;
     *pfEaten = FALSE;
@@ -726,22 +728,26 @@ STDMETHODIMP KongStrokeTextService::OnTestKeyDown(ITfContext* pic, WPARAM wParam
     if (IsShiftVk(wParam)) {
         // NEVER eat VK_SHIFT down: let Windows 11 msctf.dll track Shift natively for PreserveKey
         // and keep Shift+A / Shift+1..0 / Shift+? / Shift+Arrow / Shift+Click 100% native!
-        bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
-        bool alt  = (GetKeyState(VK_MENU) & 0x8000) != 0;
-        bool win  = ((GetKeyState(VK_LWIN) & 0x8000) != 0) || ((GetKeyState(VK_RWIN) & 0x8000) != 0);
-        if (!ctrl && !alt && !win) {
-            if (!shiftIsDown_) {
+        ULONGLONG now = GetTickCount64();
+        bool isRepeat = ((lParam & (1LL << 30)) != 0);
+        if (!IsOtherModifierDown()) {
+            // Fresh physical press (!isRepeat) ALWAYS re-arms Shift tap even if an earlier Shift key-up
+            // was missed (e.g. Shift+Click, Win+Shift+S, popup/menu stealing focus).
+            // Auto-repeat messages while holding Shift do NOT reset shiftDownTick_.
+            if (!shiftIsDown_ || !isRepeat) {
                 shiftIsDown_ = true;
                 shiftTapPending_ = true;
                 shiftOtherKeyPressed_ = false;
-                shiftDownTick_ = GetTickCount64();
+                shiftDownTick_ = now;
                 lastOtherKeyTick_ = 0;
+                lastShiftComboSuppressTick_ = 0;
+                lastToggleTick_ = 0;
             }
         } else {
             shiftIsDown_ = false;
             shiftTapPending_ = false;
             shiftOtherKeyPressed_ = true;
-            lastOtherKeyTick_ = GetTickCount64();
+            lastOtherKeyTick_ = now;
         }
         *pfEaten = FALSE;
         return S_OK;
@@ -749,7 +755,13 @@ STDMETHODIMP KongStrokeTextService::OnTestKeyDown(ITfContext* pic, WPARAM wParam
 
     // Any non-Shift keydown while Shift is held cancels Shift tap toggle (including OnPreservedKey
     // which Windows msctf.dll still fires when our IME eats Shift+1/2/3/... punctuation keys).
-    bool shiftHeldNow = shiftIsDown_ || ((GetKeyState(VK_SHIFT) & 0x8000) != 0);
+    bool physShift = ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+    bool threadShift = ((GetKeyState(VK_SHIFT) & 0x8000) != 0);
+    if (shiftIsDown_ && !physShift && !threadShift) {
+        // Self-heal stale shiftIsDown_ if a previous Shift key-up happened outside this window
+        ResetShiftTracking();
+    }
+    bool shiftHeldNow = shiftIsDown_ || physShift || threadShift;
     shiftTapPending_ = false;
     if (shiftHeldNow) {
         shiftOtherKeyPressed_ = true;
@@ -892,7 +904,12 @@ STDMETHODIMP KongStrokeTextService::OnKeyDown(ITfContext* pic, WPARAM wParam, LP
         return S_OK;
     }
 
-    bool shiftHeldNow = shiftIsDown_ || ((GetKeyState(VK_SHIFT) & 0x8000) != 0);
+    bool physShift = ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+    bool threadShift = ((GetKeyState(VK_SHIFT) & 0x8000) != 0);
+    if (shiftIsDown_ && !physShift && !threadShift) {
+        ResetShiftTracking();
+    }
+    bool shiftHeldNow = shiftIsDown_ || physShift || threadShift;
     shiftTapPending_ = false;
     if (shiftHeldNow) {
         shiftOtherKeyPressed_ = true;
@@ -932,23 +949,32 @@ STDMETHODIMP KongStrokeTextService::OnTestKeyUp(ITfContext* pic, WPARAM wParam, 
     }
 
     if (IsShiftVk(wParam)) {
-        bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
-        bool alt  = (GetKeyState(VK_MENU) & 0x8000) != 0;
-        bool win  = ((GetKeyState(VK_LWIN) & 0x8000) != 0) || ((GetKeyState(VK_RWIN) & 0x8000) != 0);
+        ULONGLONG now = GetTickCount64();
+        bool otherMod = IsOtherModifierDown();
         bool mouseDown = ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) ||
                          ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
-        ULONGLONG now = GetTickCount64();
         ULONGLONG elapsed = (shiftDownTick_ != 0) ? (now - shiftDownTick_) : 0;
-        bool blockedByCombo = shiftOtherKeyPressed_ || ctrl || alt || win ||
+        bool recentlySuppressed = (lastShiftComboSuppressTick_ != 0) &&
+                                  (now - lastShiftComboSuppressTick_ <= 60);
+        bool blockedByCombo = shiftOtherKeyPressed_ || otherMod || recentlySuppressed ||
                               (shiftDownTick_ != 0 && lastOtherKeyTick_ >= shiftDownTick_);
-        bool wasTap = shiftTapPending_ && !blockedByCombo && !mouseDown && (elapsed < 1000);
+        bool tooLong = (shiftDownTick_ != 0 && elapsed >= 1000);
+        bool wasTap = shiftTapPending_ && !blockedByCombo && !tooLong && !mouseDown;
 
+        // Always fully clear Shift tracking on Shift release so stale combo state can never lock out future taps
         shiftIsDown_ = false;
         shiftTapPending_ = false;
+        shiftOtherKeyPressed_ = false;
+        shiftDownTick_ = 0;
+        lastOtherKeyTick_ = 0;
 
-        // Fallback layer: if OnPreservedKey did not already handle this Shift release,
-        // toggle immediately right here in OnTestKeyUp (200ms dedupe prevents double-toggle).
-        if (wasTap && (now - lastToggleTick_ > 200)) {
+        if (blockedByCombo || tooLong || mouseDown) {
+            // Brief guard so a paired OnPreservedKey for this same Shift release also stays suppressed
+            lastShiftComboSuppressTick_ = now;
+        } else if (wasTap && (now - lastToggleTick_ > 80)) {
+            // Fallback layer: if OnPreservedKey did not already handle this Shift release,
+            // toggle immediately right here in OnTestKeyUp (80ms dedupe prevents same-release double-toggle).
+            lastShiftComboSuppressTick_ = 0;
             ToggleLanguageMode(pic);
         }
     } else if (pic) {
@@ -982,6 +1008,9 @@ STDMETHODIMP KongStrokeTextService::OnKeyUp(ITfContext* /*pic*/, WPARAM wParam, 
     if (IsShiftVk(wParam)) {
         shiftIsDown_ = false;
         shiftTapPending_ = false;
+        shiftOtherKeyPressed_ = false;
+        shiftDownTick_ = 0;
+        lastOtherKeyTick_ = 0;
     }
     return S_OK;
 }
@@ -990,27 +1019,33 @@ STDMETHODIMP KongStrokeTextService::OnPreservedKey(ITfContext* pic, REFGUID rgui
     if (pfEaten) *pfEaten = FALSE;
     if (IsEqualGUID(rguid, GUID_KongStrokePreservedKeyShift) ||
         IsEqualGUID(rguid, GUID_KongStrokePreservedKeyShiftPlain)) {
-        bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
-        bool alt  = (GetKeyState(VK_MENU) & 0x8000) != 0;
-        bool win  = ((GetKeyState(VK_LWIN) & 0x8000) != 0) || ((GetKeyState(VK_RWIN) & 0x8000) != 0);
+        ULONGLONG now = GetTickCount64();
+        bool otherMod = IsOtherModifierDown();
         bool mouseDown = ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) ||
                          ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
-        ULONGLONG now = GetTickCount64();
-        bool blockedByCombo = shiftOtherKeyPressed_ || ctrl || alt || win ||
+        bool recentlySuppressed = (lastShiftComboSuppressTick_ != 0) &&
+                                  (now - lastShiftComboSuppressTick_ <= 60);
+        bool blockedByCombo = shiftOtherKeyPressed_ || otherMod || recentlySuppressed ||
                               (shiftIsDown_ && !shiftTapPending_) ||
                               (shiftDownTick_ != 0 && lastOtherKeyTick_ >= shiftDownTick_);
         bool tooLong = (shiftDownTick_ != 0 && (now - shiftDownTick_) >= 1000);
 
+        // Always fully clear Shift tracking on Shift release so stale combo state can never lock out future taps
         shiftIsDown_ = false;
         shiftTapPending_ = false;
+        shiftOtherKeyPressed_ = false;
+        shiftDownTick_ = 0;
+        lastOtherKeyTick_ = 0;
 
         if (blockedByCombo || tooLong || mouseDown) {
+            lastShiftComboSuppressTick_ = now;
             if (pfEaten) *pfEaten = FALSE;
             return S_OK;
         }
 
+        lastShiftComboSuppressTick_ = 0;
         if (pfEaten) *pfEaten = TRUE;
-        if (now - lastToggleTick_ > 200) {
+        if (now - lastToggleTick_ > 80) {
             ToggleLanguageMode(pic);
         }
         return S_OK;
@@ -1022,6 +1057,7 @@ STDMETHODIMP KongStrokeTextService::OnPreservedKey(ITfContext* pic, REFGUID rgui
 
 void KongStrokeTextService::ApplyInputModeChange(ITfContext* pic, InputMode nextMode) {
     lastToggleTick_ = GetTickCount64();
+    ResetShiftTracking();
 
     engine_.SetInputMode(nextMode, true);
     UpdateTaskbarIndicators();

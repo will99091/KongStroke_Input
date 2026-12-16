@@ -1,7 +1,7 @@
 # KongStroke_Standalone — Native Windows 10/11 TSF IME Makefile
 # Builds cleanly on Linux (Ubuntu/Debian) with mingw-w64 + mono-mcs
 
-VERSION ?= 1.1.1
+VERSION ?= 1.1.2
 CXX_HOST := g++
 CXX64    := x86_64-w64-mingw32-g++
 CXX32    := i686-w64-mingw32-g++

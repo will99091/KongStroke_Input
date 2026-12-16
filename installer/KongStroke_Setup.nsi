@@ -9,7 +9,7 @@ RequestExecutionLevel admin
 ManifestDPIAware true
 
 !ifndef VERSION
-  !define VERSION "1.1.1"
+  !define VERSION "1.1.2"
 !endif
 !ifndef DISTDIR
   !define DISTDIR "../dist"

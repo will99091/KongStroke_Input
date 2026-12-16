@@ -1383,7 +1383,7 @@ namespace KongStrokeStandaloneSettings
     public class SettingsForm : Form
     {
         public const string REG_PATH = @"Software\KongStroke_Standalone";
-        public const string VERSION_STR = "1.1.1";
+        public const string VERSION_STR = "1.1.2";
         public const string GITHUB_REPO = "will99091/KongStroke_Input";
         public const string GITHUB_LATEST_API = "https://api.github.com/repos/will99091/KongStroke_Input/releases/latest";
         public const string GITHUB_RELEASES_URL = "https://github.com/will99091/KongStroke_Input/releases";
