@@ -69,10 +69,10 @@
 
 ## 📥 下載與安裝
 
-1. 前往 **[Releases 最新版本](https://github.com/will99091/KongStroke_Input/releases/latest)** 下載最新版安裝壓縮包（`.zip`）。
-2. **完整解壓縮**後，雙擊執行 **`install.bat`**（請求系統管理員權限以註冊原生 64-bit / 32-bit TSF 輸入法）。
+1. 前往 **[Releases 最新版本](https://github.com/will99091/KongStroke_Input/releases/latest)** 下載單檔安裝程式 **`KongStroke_Input_Setup_vX.Y.Z.exe`**（無須下載或解壓 ZIP）。
+2. **雙擊執行安裝程式**，按指示點擊「下一步」即可自動完成 64-bit / 32-bit 原生輸入法安裝（亦可於 Releases 頁面另行下載 `.zip` 壓縮包手動解壓安裝）。
 3. 安裝後按 **`Win + Space`** 選擇 **中文（繁體，香港）— 港筆輸入法** 即可使用。
-4. **舊版升級**：建議**登出或重新開機一次**讓 Chrome 及檔案總管載入新版 DLL；所有個人設定與打字記憶均會自動保留。
+4. **舊版升級**：直接執行新版安裝程式即可覆蓋升級，所有個人設定與打字記憶均會自動保留；若 Chrome 或檔案總管正使用舊版，建議**登出或重新開機一次**以完整載入新版。
 5. **日後更新**：按 `Ctrl + Alt + K` 打開「港筆設定」→ 點擊 **「檢查更新」** 即可一鍵升級。
 
 ---
@@ -80,7 +80,7 @@
 ## ❓ 常見問題 / FAQ
 
 <details>
-<summary><b>點解執行 install.bat 時 Windows 彈出藍色「Windows 已保護您的電腦」(SmartScreen)？</b></summary>
+<summary><b>點解執行安裝程式時 Windows 彈出藍色「Windows 已保護您的電腦」(SmartScreen)？</b></summary>
 <br/>
 本專案為免費開源個人作品，未購買商業程式碼簽章憑證，因此 Windows 會顯示預設提示。按「<b>其他資訊</b>」→「<b>仍要執行</b>」即可。所有發佈檔均由 GitHub Actions 公開雲端自動編譯，並附帶 <code>SHA256SUMS.txt</code> 供驗證。
 </details>
@@ -94,18 +94,18 @@
 <details>
 <summary><b>點樣解除安裝？</b></summary>
 <br/>
-執行安裝目錄內的 <code>uninstall.bat</code> 即可移除程式檔，同時保留你的記憶資料夾以防誤刪。
+直接於 <b>Windows 設定 → 應用程式 → 已安裝的應用程式</b> 找到「<b>港筆輸入法 (KongStroke_Input)</b>」按解除安裝（或執行安裝目錄內的 <code>Uninstall.exe</code> / <code>uninstall.bat</code>）即可移除程式檔，同時保留你的記憶資料夾以防誤刪。
 </details>
 
 ---
 
 ## 🛠️ 自行編譯 / Build from Source
 
-於 Linux（Ubuntu / Debian / WSL）使用 MinGW-w64 及 Mono 即可編譯：
+於 Linux（Ubuntu / Debian / WSL）使用 MinGW-w64、Mono 及 NSIS 即可編譯（含單檔 `.exe` 安裝程式及 `.zip`）：
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y g++ mingw-w64 mono-mcs python3
+sudo apt-get install -y g++ mingw-w64 mono-mcs libmono-system-windows-forms4.0-cil libmono-system-drawing4.0-cil nsis python3
 
 make test
 make package

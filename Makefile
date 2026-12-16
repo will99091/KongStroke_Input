@@ -42,7 +42,9 @@ build:
 
 package: build
 	@python3 -c 'import os, zipfile; dist="dist"; out="dist/KongStroke_Standalone_v$(VERSION).zip"; files=["install.bat","uninstall.bat","KongStrokeIME64.dll","KongStrokeIME32.dll","KongStroke_Settings.exe","kongstroke.dat","kongstroke.ico","mode_mix_dark.ico","mode_mix_light.ico","mode_zh_dark.ico","mode_zh_light.ico","mode_en_dark.ico","mode_en_light.ico"]; zf=zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED,compresslevel=9); [zf.write(os.path.join(dist,f),f) for f in files]; zf.close(); print("Packaged:",out,f"{os.path.getsize(out)/1024/1024:.2f} MB")'
-	@cd dist && sha256sum KongStroke_Standalone_v$(VERSION).zip KongStrokeIME64.dll KongStrokeIME32.dll KongStroke_Settings.exe > SHA256SUMS.txt
+	makensis -V2 -DVERSION=$(VERSION) -DDISTDIR=../dist -DOUTFILE=../dist/KongStroke_Input_Setup_v$(VERSION).exe installer/KongStroke_Setup.nsi
+	@ls -lh dist/KongStroke_Input_Setup_v$(VERSION).exe
+	@cd dist && sha256sum KongStroke_Input_Setup_v$(VERSION).exe KongStroke_Standalone_v$(VERSION).zip KongStrokeIME64.dll KongStrokeIME32.dll KongStroke_Settings.exe > SHA256SUMS.txt
 	@cat dist/SHA256SUMS.txt
 
 clean:
