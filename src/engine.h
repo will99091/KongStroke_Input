@@ -20,6 +20,7 @@ struct Config {
     bool enable_mode_mixed = true;        // 混 (Mixed) mode enabled in Shift cycle & menu
     bool enable_mode_chinese = true;      // 中 (ChineseOnly) mode enabled in Shift cycle & menu
     bool enable_mode_english = true;      // 英 (English) mode enabled in Shift cycle & menu
+    std::string esc_mode = "clear";       // "clear" (delete uncommitted preedit) or "keep" (commit & close menu)
 };
 
 struct CandidateItem {

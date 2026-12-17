@@ -1,18 +1,18 @@
 @echo off
 setlocal enabledelayedexpansion
-title KongStroke_Standalone v1.1.2 - One-Click Installer
+title KongStroke_Standalone v1.1.3 - One-Click Installer
 
 :: Self-elevate to Administrator cleanly using $env: and [char]34 (zero quoting bugs)
 net session >nul 2>&1
 if not %errorlevel% equ 0 (
     set "SELF_BAT=%~f0"
-    echo Requesting Administrator permission to install KongStroke_Standalone v1.1.2...
+    echo Requesting Administrator permission to install KongStroke_Standalone v1.1.3...
     powershell -NoProfile -ExecutionPolicy Bypass -Command "$q = [char]34; Start-Process -FilePath 'cmd.exe' -Verb RunAs -ArgumentList ('/c ' + $q + $env:SELF_BAT + $q)"
     exit /b 0
 )
 
 echo ============================================================
-echo   KongStroke_Standalone v1.1.2 - Native Windows 11 TSF IME
+echo   KongStroke_Standalone v1.1.3 - Native Windows 11 TSF IME
 echo   100%% Standalone - Zero Rime / Zero Weasel Required
 echo ============================================================
 echo.
@@ -33,7 +33,7 @@ echo   [OK] Memory folder: "%MEMDIR%"
 
 :: Step 2: Copy standalone binaries and dictionary (with safe unique .old rename if DLL is locked in use)
 echo.
-echo [Step 2/5] Installing KongStroke_Standalone v1.1.2 files...
+echo [Step 2/5] Installing KongStroke_Standalone v1.1.3 files...
 set "COPY_ERR=0"
 set "NEED_REBOOT=0"
 for %%F in (KongStrokeIME64.dll KongStrokeIME32.dll kongstroke.dat kongstroke.ico mode_mix_dark.ico mode_mix_light.ico mode_zh_dark.ico mode_en_dark.ico mode_zh_light.ico mode_en_light.ico KongStroke_Settings.exe uninstall.bat) do (
@@ -101,7 +101,7 @@ if exist "%SystemRoot%\SysWOW64\regsvr32.exe" (
 :: Step 5: Shortcuts, preserve/restore HKCU settings + INI backup + AppContainer ACL, remove legacy tray auto-start
 echo.
 echo [Step 5/5] Setting up shortcuts and preserving user settings...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $exe = Join-Path $env:APPDIR 'KongStroke_Settings.exe'; $ico = (Join-Path $env:APPDIR 'kongstroke.ico') + ',0'; $desk = [Environment]::GetFolderPath('Desktop'); $prog = [Environment]::GetFolderPath('Programs'); foreach ($p in @((Join-Path $desk 'KongStroke Standalone Settings.lnk'), (Join-Path $prog 'KongStroke Standalone Settings.lnk'))) { $lnk = $ws.CreateShortcut($p); $lnk.TargetPath = $exe; $lnk.IconLocation = $ico; $lnk.WorkingDirectory = $env:APPDIR; $lnk.Save() }; $rk = 'HKCU:\Software\KongStroke_Standalone'; if (-not (Test-Path $rk)) { New-Item -Path $rk -Force | Out-Null }; $iniPath = Join-Path $env:MEMDIR 'kongstroke_settings.ini'; $ini = @{}; if (Test-Path -LiteralPath $iniPath) { foreach ($line in (Get-Content -LiteralPath $iniPath -ErrorAction SilentlyContinue)) { $t = $line.Trim(); if ($t -and -not $t.StartsWith('[') -and -not $t.StartsWith('#') -and -not $t.StartsWith(';')) { $idx = $t.IndexOf('='); if ($idx -gt 0) { $k = $t.Substring(0, $idx).Trim(); $v = $t.Substring($idx + 1).Trim(); if ($k -and $v) { $ini[$k] = $v } } } } }; $defaults = [ordered]@{ 'EnableModeMixed'='on'; 'EnableModeChinese'='on'; 'EnableModeEnglish'='on'; 'PunctMode'='auto'; 'SelKeys'='12345'; 'StrokeLayout'='uiojkl'; 'RadicalMode'='off'; 'MemoryMode'='on'; 'AssocMemoryMode'='on'; 'EngTypoSuggest'='on'; 'EngAutoCorrect'='off' }; $cur = Get-ItemProperty -Path $rk -ErrorAction SilentlyContinue; foreach ($k in $defaults.Keys) { $existing = $null; if ($cur -and ($cur.PSObject.Properties.Name -contains $k)) { $existing = [string]$cur.$k }; if ([string]::IsNullOrWhiteSpace($existing)) { $val = if ($ini.ContainsKey($k)) { $ini[$k] } else { $defaults[$k] }; Set-ItemProperty -Path $rk -Name $k -Value $val } }; if (-not ($cur -and ($cur.PSObject.Properties.Name -contains 'SettingsVersion'))) { Set-ItemProperty -Path $rk -Name 'SettingsVersion' -Value 1 -Type DWord }; if (-not (Test-Path -LiteralPath $iniPath)) { $cur2 = Get-ItemProperty -Path $rk -ErrorAction SilentlyContinue; $lines = @('[KongStroke_Standalone]', 'Version=1.1.2'); foreach ($k in $defaults.Keys) { $v = if ($cur2 -and ($cur2.PSObject.Properties.Name -contains $k)) { [string]$cur2.$k } else { $defaults[$k] }; $lines += ($k + '=' + $v) }; Set-Content -LiteralPath $iniPath -Value $lines -Encoding UTF8 }; try { $acl = Get-Acl $rk; foreach ($sidStr in @('S-1-15-2-1','S-1-15-2-2')) { $sid = New-Object System.Security.Principal.SecurityIdentifier($sidStr); $rule = New-Object System.Security.AccessControl.RegistryAccessRule($sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'); $acl.SetAccessRule($rule) }; Set-Acl -Path $rk -AclObject $acl } catch {}" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $exe = Join-Path $env:APPDIR 'KongStroke_Settings.exe'; $ico = (Join-Path $env:APPDIR 'kongstroke.ico') + ',0'; $desk = [Environment]::GetFolderPath('Desktop'); $prog = [Environment]::GetFolderPath('Programs'); foreach ($p in @((Join-Path $desk 'KongStroke Standalone Settings.lnk'), (Join-Path $prog 'KongStroke Standalone Settings.lnk'))) { $lnk = $ws.CreateShortcut($p); $lnk.TargetPath = $exe; $lnk.IconLocation = $ico; $lnk.WorkingDirectory = $env:APPDIR; $lnk.Save() }; $rk = 'HKCU:\Software\KongStroke_Standalone'; if (-not (Test-Path $rk)) { New-Item -Path $rk -Force | Out-Null }; $iniPath = Join-Path $env:MEMDIR 'kongstroke_settings.ini'; $ini = @{}; if (Test-Path -LiteralPath $iniPath) { foreach ($line in (Get-Content -LiteralPath $iniPath -ErrorAction SilentlyContinue)) { $t = $line.Trim(); if ($t -and -not $t.StartsWith('[') -and -not $t.StartsWith('#') -and -not $t.StartsWith(';')) { $idx = $t.IndexOf('='); if ($idx -gt 0) { $k = $t.Substring(0, $idx).Trim(); $v = $t.Substring($idx + 1).Trim(); if ($k -and $v) { $ini[$k] = $v } } } } }; $defaults = [ordered]@{ 'EnableModeMixed'='on'; 'EnableModeChinese'='on'; 'EnableModeEnglish'='on'; 'PunctMode'='auto'; 'SelKeys'='12345'; 'StrokeLayout'='uiojkl'; 'RadicalMode'='off'; 'MemoryMode'='on'; 'AssocMemoryMode'='on'; 'EngTypoSuggest'='on'; 'EngAutoCorrect'='off'; 'EscMode'='clear' }; $cur = Get-ItemProperty -Path $rk -ErrorAction SilentlyContinue; foreach ($k in $defaults.Keys) { $existing = $null; if ($cur -and ($cur.PSObject.Properties.Name -contains $k)) { $existing = [string]$cur.$k }; if ([string]::IsNullOrWhiteSpace($existing)) { $val = if ($ini.ContainsKey($k)) { $ini[$k] } else { $defaults[$k] }; Set-ItemProperty -Path $rk -Name $k -Value $val } }; if (-not ($cur -and ($cur.PSObject.Properties.Name -contains 'SettingsVersion'))) { Set-ItemProperty -Path $rk -Name 'SettingsVersion' -Value 1 -Type DWord }; if (-not (Test-Path -LiteralPath $iniPath)) { $cur2 = Get-ItemProperty -Path $rk -ErrorAction SilentlyContinue; $lines = @('[KongStroke_Standalone]', 'Version=1.1.3'); foreach ($k in $defaults.Keys) { $v = if ($cur2 -and ($cur2.PSObject.Properties.Name -contains $k)) { [string]$cur2.$k } else { $defaults[$k] }; $lines += ($k + '=' + $v) }; Set-Content -LiteralPath $iniPath -Value $lines -Encoding UTF8 }; try { $acl = Get-Acl $rk; foreach ($sidStr in @('S-1-15-2-1','S-1-15-2-2')) { $sid = New-Object System.Security.Principal.SecurityIdentifier($sidStr); $rule = New-Object System.Security.AccessControl.RegistryAccessRule($sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'); $acl.SetAccessRule($rule) }; Set-Acl -Path $rk -AclObject $acl } catch {}" >nul 2>&1
 echo   [OK] Preserved existing user settings and typing memory
 
 :: Remove legacy background tray startup entries (Standalone + old Rime version)
@@ -112,7 +112,7 @@ echo   [OK] Cleaned up legacy startup tray entries [no duplicate tray icon]
 
 echo.
 echo ============================================================
-echo   [DONE] KongStroke_Standalone v1.1.2 installed successfully
+echo   [DONE] KongStroke_Standalone v1.1.3 installed successfully
 echo.
 echo   - Native Windows 11 Light/Dark Theme + Per-Monitor DPI Scaling
 echo   - Press Win+Space to select KongStroke [Chinese HK]
@@ -123,7 +123,7 @@ echo   - Press Esc anytime to clear uncommitted letters
 echo   - Press Ctrl+Alt+K or Right-Click the taskbar icon for Settings
 echo   - All existing settings and typing memory were preserved
 echo   - IMPORTANT: Sign out or Reboot once so Chrome and File Explorer
-echo     reload the updated v1.1.2 DLL cleanly
+echo     reload the updated v1.1.3 DLL cleanly
 echo ============================================================
 echo.
 pause

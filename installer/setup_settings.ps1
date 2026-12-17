@@ -1,7 +1,7 @@
 param(
     [string]$AppDir = "$env:ProgramFiles\KongStroke_Standalone",
     [string]$MemDir = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'KongStroke_UserData'),
-    [string]$Version = "1.1.2"
+    [string]$Version = "1.1.3"
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -53,6 +53,7 @@ $defaults = [ordered]@{
     'AssocMemoryMode'   = 'on'
     'EngTypoSuggest'    = 'on'
     'EngAutoCorrect'    = 'off'
+    'EscMode'           = 'clear'
 }
 
 $cur = Get-ItemProperty -Path $rk -ErrorAction SilentlyContinue

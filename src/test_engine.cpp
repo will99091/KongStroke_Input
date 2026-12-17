@@ -737,6 +737,72 @@ int main(int argc, char** argv) {
     }
     std::cout << "[OK] v1.0.7 bilingual HK Traditional Chinese glosses, red squiggle flags, mid-word jump-back & full replacement\n";
 
+    // 18. Universal EscMode setting ("clear" vs "keep")
+    {
+        ks::Config ecfg = eng.GetConfig();
+        ecfg.stroke_layout = "uiojkl";
+        ecfg.radical_mode = false;
+
+        // 18a. Default "clear": Esc deletes uncommitted preedit
+        ecfg.esc_mode = "clear";
+        eng.SetConfig(ecfg);
+        eng.SetInputMode(ks::InputMode::Mixed, false);
+        eng.ResetState();
+        eng.ProcessKey(MakeCharKey('u'));
+        eng.ProcessKey(MakeCharKey('i'));
+        eng.ProcessKey(MakeCharKey('o'));
+        ks::KeyResult escClear = eng.ProcessKey(MakeVk(0x1B));
+        assert(escClear.handled && escClear.commit_text.empty() && escClear.preedit_text.empty());
+        assert(!escClear.show_candidates && !eng.IsComposing());
+
+        // 18b. "keep" in Mixed mode: Esc commits uncommitted preedit and closes menu
+        ecfg.esc_mode = "keep";
+        eng.SetConfig(ecfg);
+        eng.SetInputMode(ks::InputMode::Mixed, false);
+        eng.ResetState();
+        eng.ProcessKey(MakeCharKey('u'));
+        eng.ProcessKey(MakeCharKey('i'));
+        eng.ProcessKey(MakeCharKey('o'));
+        ks::KeyResult escKeepTest = eng.ProcessKey(MakeVk(0x1B), true);
+        assert(escKeepTest.handled && eng.IsComposing());
+        ks::KeyResult escKeep = eng.ProcessKey(MakeVk(0x1B));
+        assert(escKeep.handled && escKeep.commit_text == "uio" && escKeep.preedit_text.empty());
+        assert(!escKeep.show_candidates && !eng.IsComposing());
+
+        // 18c. "keep" with Caps Lock ON preserves uppercase preedit
+        eng.ResetState();
+        eng.ProcessKey(MakeCharKey('u', false, true));
+        eng.ProcessKey(MakeCharKey('i', false, true));
+        ks::KeyResult escKeepCaps = eng.ProcessKey(MakeVk(0x1B));
+        assert(escKeepCaps.handled && escKeepCaps.commit_text == "UI" && !eng.IsComposing());
+
+        // 18d. "keep" in pure ChineseOnly (中) mode also keeps uncommitted preedit
+        eng.SetInputMode(ks::InputMode::ChineseOnly, false);
+        eng.ResetState();
+        eng.ProcessKey(MakeCharKey('u'));
+        eng.ProcessKey(MakeCharKey('i'));
+        ks::KeyResult escKeepZh = eng.ProcessKey(MakeVk(0x1B));
+        assert(escKeepZh.handled && escKeepZh.commit_text == "ui" && !eng.IsComposing());
+
+        // 18e. "keep" in Assoc mode (no new strokes) closes association menu cleanly without committing extra text
+        eng.SetInputMode(ks::InputMode::Mixed, false);
+        eng.ResetState();
+        eng.ProcessKey(MakeCharKey('u'));
+        ks::KeyResult pick = eng.SelectSlot(1); // commits 一 -> enters Assoc mode
+        assert(pick.handled && pick.commit_text == "一" && eng.IsComposing());
+        ks::KeyResult escAssoc = eng.ProcessKey(MakeVk(0x1B));
+        assert(escAssoc.handled && escAssoc.commit_text.empty() && !escAssoc.show_candidates && !eng.IsComposing());
+
+        // 18f. "keep" when Idle passes Esc through to the application
+        ks::KeyResult escIdle = eng.ProcessKey(MakeVk(0x1B));
+        assert(!escIdle.handled);
+
+        // Restore default
+        ecfg.esc_mode = "clear";
+        eng.SetConfig(ecfg);
+    }
+    std::cout << "[OK] Universal EscMode setting ('clear' deletes preedit vs 'keep' commits preedit and closes menu)\n";
+
     std::remove("/tmp/ks_test_freq.tsv");
     std::cout << "\n=== ALL STANDALONE ENGINE UNIT TESTS PASSED 100%! ===\n";
     return 0;

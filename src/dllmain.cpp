@@ -194,7 +194,7 @@ STDAPI DllRegisterServer() {
                         KEY_WRITE, nullptr, &hClsid, nullptr) != ERROR_SUCCESS) {
         return E_ACCESSDENIED;
     }
-    const wchar_t* desc = L"KongStroke_Standalone v1.1.2";
+    const wchar_t* desc = L"KongStroke_Standalone v1.1.3";
     RegSetValueExW(hClsid, nullptr, 0, REG_SZ, (const BYTE*)desc, (DWORD)((wcslen(desc) + 1) * sizeof(wchar_t)));
 
     HKEY hInproc = nullptr;

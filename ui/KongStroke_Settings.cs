@@ -1383,7 +1383,7 @@ namespace KongStrokeStandaloneSettings
     public class SettingsForm : Form
     {
         public const string REG_PATH = @"Software\KongStroke_Standalone";
-        public const string VERSION_STR = "1.1.2";
+        public const string VERSION_STR = "1.1.3";
         public const string GITHUB_REPO = "will99091/KongStroke_Input";
         public const string GITHUB_LATEST_API = "https://api.github.com/repos/will99091/KongStroke_Input/releases/latest";
         public const string GITHUB_RELEASES_URL = "https://github.com/will99091/KongStroke_Input/releases";
@@ -1426,6 +1426,7 @@ namespace KongStrokeStandaloneSettings
         private FluentToggleCard cardMem;
         private FluentToggleCard cardAssocMem;
         private FluentToggleCard cardEngTypo;
+        private FluentRadioCard cardEsc;
 
         // Pinned Footer
         private FluentPanel footerPanel;
@@ -1829,7 +1830,7 @@ namespace KongStrokeStandaloneSettings
             lblStatus.AutoSize = false;
             lblStatus.BackColor = Color.Transparent;
             lblStatus.TextAlign = ContentAlignment.MiddleLeft;
-            lblStatus.Text = "提示：輕按 Shift 輪流切換 混／中／英 · Esc 清空筆畫 · Ctrl+Alt+K 開啟設定";
+            lblStatus.Text = "提示：輕按 Shift 輪流切換 混／中／英 · Esc 清空／保留輸入 · Ctrl+Alt+K 開啟設定";
             footerPanel.Controls.Add(lblStatus);
 
             btnMemFolder = new FluentButton();
@@ -1925,6 +1926,11 @@ namespace KongStrokeStandaloneSettings
                 "已關閉：不顯示英文拼字建議列及拼錯底線"
             );
             scrollPanel.Controls.Add(cardEngTypo);
+
+            cardEsc = new FluentRadioCard("9. 未完成輸入時按 ESC 鍵行為（通用設定）", "設定在筆畫／輸入列尚未上屏時，按 Esc 鍵要清除還是保留未完成的字");
+            cardEsc.AddOption("clear", "清空並刪除未完成的字（預設）", "按 Esc 立即清除輸入列中尚未上屏的筆畫／字母並收起候選列");
+            cardEsc.AddOption("keep", "不刪除未完成的字（保留並上屏）", "按 Esc 直接保留目前輸入列中的字母並上屏，同時收起候選列");
+            scrollPanel.Controls.Add(cardEsc);
 
             // Add in correct WinForms Dock order (Fill first, then Top & Bottom)
             this.Controls.Add(scrollPanel);
@@ -2094,7 +2100,11 @@ namespace KongStrokeStandaloneSettings
 
             cardEngTypo.ApplyThemeAndLayout(theme, dpiScale, cardW, fCardTitle, fCardSub, fOptTitle);
             cardEngTypo.Location = new Point(padX, y);
-            y += cardEngTypo.Height + S(16);
+            y += cardEngTypo.Height + gap;
+
+            cardEsc.ApplyThemeAndLayout(theme, dpiScale, cardW, fCardTitle, fCardSub, fOptTitle, fOptDesc);
+            cardEsc.Location = new Point(padX, y);
+            y += cardEsc.Height + S(16);
 
             return y;
         }
@@ -2303,6 +2313,7 @@ namespace KongStrokeStandaloneSettings
             string enMix = "on";
             string enZh = "on";
             string enEn = "on";
+            string escMode = "clear";
 
             try
             {
@@ -2318,6 +2329,7 @@ namespace KongStrokeStandaloneSettings
                     enMix    = ReadSettingWithFallback(rk, iniMap, "EnableModeMixed",   enMix,    out r); anyRestored |= r;
                     enZh     = ReadSettingWithFallback(rk, iniMap, "EnableModeChinese", enZh,     out r); anyRestored |= r;
                     enEn     = ReadSettingWithFallback(rk, iniMap, "EnableModeEnglish", enEn,     out r); anyRestored |= r;
+                    escMode  = ReadSettingWithFallback(rk, iniMap, "EscMode",           escMode,  out r); anyRestored |= r;
                 }
 
                 // If Registry keys were missing and recovered from INI backup, sync them back to Registry
@@ -2338,6 +2350,7 @@ namespace KongStrokeStandaloneSettings
                             rk.SetValue("EnableModeMixed", enMix, RegistryValueKind.String);
                             rk.SetValue("EnableModeChinese", enZh, RegistryValueKind.String);
                             rk.SetValue("EnableModeEnglish", enEn, RegistryValueKind.String);
+                            rk.SetValue("EscMode", escMode, RegistryValueKind.String);
                         }
                     }
                 }
@@ -2359,7 +2372,8 @@ namespace KongStrokeStandaloneSettings
                         "MemoryMode=" + mem + "\r\n" +
                         "AssocMemoryMode=" + assocMem + "\r\n" +
                         "EngTypoSuggest=" + engTypo + "\r\n" +
-                        "EngAutoCorrect=off\r\n";
+                        "EngAutoCorrect=off\r\n" +
+                        "EscMode=" + escMode + "\r\n";
                     File.WriteAllText(iniPath, iniBackup, new UTF8Encoding(false));
                 }
             }
@@ -2380,6 +2394,7 @@ namespace KongStrokeStandaloneSettings
             cardMem.IsOn = (mem != "off");
             cardAssocMem.IsOn = (assocMem != "off");
             cardEngTypo.IsOn = (engTypo != "off");
+            cardEsc.SetSelectedValue((escMode == "keep") ? "keep" : "clear");
         }
 
         private void BtnMemFolder_Click(object sender, EventArgs e)
@@ -2719,6 +2734,7 @@ namespace KongStrokeStandaloneSettings
             cardMem.IsOn = true;
             cardAssocMem.IsOn = true;
             cardEngTypo.IsOn = true;
+            cardEsc.SetSelectedValue("clear");
             statusIsSuccess = false;
             lblStatus.ForeColor = theme.Accent;
             lblStatus.Text = "已恢復預設選項，請按「儲存並即時套用」生效。";
@@ -2751,6 +2767,7 @@ namespace KongStrokeStandaloneSettings
             string assocMem = cardAssocMem.IsOn ? "on" : "off";
             string engTypo = cardEngTypo.IsOn ? "on" : "off";
             string engAuto = "off";
+            string escMode = (cardEsc.SelectedValue == "keep") ? "keep" : "clear";
 
             try
             {
@@ -2769,6 +2786,7 @@ namespace KongStrokeStandaloneSettings
                         rk.SetValue("AssocMemoryMode", assocMem, RegistryValueKind.String);
                         rk.SetValue("EngTypoSuggest", engTypo, RegistryValueKind.String);
                         rk.SetValue("EngAutoCorrect", engAuto, RegistryValueKind.String);
+                        rk.SetValue("EscMode", escMode, RegistryValueKind.String);
                         int ver = 1;
                         object oldVer = rk.GetValue("SettingsVersion");
                         if (oldVer is int) ver = ((int)oldVer) + 1;
@@ -2800,7 +2818,8 @@ namespace KongStrokeStandaloneSettings
                     "MemoryMode=" + mem + "\r\n" +
                     "AssocMemoryMode=" + assocMem + "\r\n" +
                     "EngTypoSuggest=" + engTypo + "\r\n" +
-                    "EngAutoCorrect=" + engAuto + "\r\n";
+                    "EngAutoCorrect=" + engAuto + "\r\n" +
+                    "EscMode=" + escMode + "\r\n";
                 File.WriteAllText(iniPath, ini, new UTF8Encoding(false));
 
                 statusIsSuccess = true;

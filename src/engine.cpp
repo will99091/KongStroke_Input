@@ -465,6 +465,7 @@ void Engine::ReloadConfigFromSystem() {
             cfg_.enable_mode_mixed = (readStr(L"EnableModeMixed", "on") != "off");
             cfg_.enable_mode_chinese = (readStr(L"EnableModeChinese", "on") != "off");
             cfg_.enable_mode_english = (readStr(L"EnableModeEnglish", "on") != "off");
+            cfg_.esc_mode = (readStr(L"EscMode", "clear") == "keep") ? "keep" : "clear";
             if (!cfg_.enable_mode_mixed && !cfg_.enable_mode_chinese && !cfg_.enable_mode_english) {
                 cfg_.enable_mode_mixed = true;
             }
@@ -2188,7 +2189,9 @@ static bool IsSentenceAutoCorrectPunct(const std::string& punct_name) {
 KeyResult Engine::ProcessKey(const KeyEvent& ev, bool test_only) {
     ReloadConfigFromSystem();
 
-    // 0A. Bulletproof Escape: dismiss English bar (keep literal word) OR clear ALL Chinese preedit
+    // 0A. Bulletproof Escape:
+    //   - Mode::EngTypo: dismiss English suggestion bar (keeps already-typed word)
+    //   - Composing: either keep/commit uncommitted preedit (esc_mode == "keep") or clear it (default "clear")
     if (ev.vk == VK_ESCAPE && !ev.ctrl && !ev.alt && !ev.win) {
         if (mode_ == Mode::EngTypo) {
             if (!test_only) {
@@ -2197,7 +2200,17 @@ KeyResult Engine::ProcessKey(const KeyEvent& ev, bool test_only) {
             return MakeResult(true);
         }
         if (IsComposing()) {
-            if (!test_only) ResetState();
+            if (test_only) return MakeResult(true);
+            if (cfg_.esc_mode == "keep") {
+                std::string keep_text = GetEnglishPrefix();
+                ResetState();
+                if (!keep_text.empty()) {
+                    last_context_kind_ = ContextKind::English;
+                    return MakeResult(true, keep_text);
+                }
+                return MakeResult(true);
+            }
+            ResetState();
             return MakeResult(true);
         }
         return MakeResult(false);
